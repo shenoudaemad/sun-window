@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شمس السطح · sun-window</title>
+<meta name="description" content="كام كيلوواط ساعة هتطلع من سطحك في مدينتك، وإيه الميل الأمثل، والظل اللي لازم السطح يشوفه في ديسمبر. أرقام من إشعاع شمسي مقاس بالأقمار الصناعية.">
+<style>
+  :root{
+    --bg:#fbf7ef; --ink:#20180c; --muted:#6b5f4c; --line:#e6dcc8;
+    --sun:#e08a00; --sun2:#ffc247; --deep:#8a3d00; --card:#fffdf8; --ok:#1d7a4c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"Segoe UI","Noto Naskh Arabic","Geeza Pro",system-ui,-apple-system,sans-serif;
+       line-height:1.65;-webkit-font-smoothing:antialiased}
+  body[dir=ltr]{font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  header{background:linear-gradient(160deg,#2a1a05 0%,#6b3500 55%,#a85c00 100%);color:#fff5e2;padding:26px 20px 30px}
+  .wrap{max-width:920px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  h1{margin:0;font-size:30px;letter-spacing:-.4px}
+  h1 small{display:block;font-size:13px;font-weight:400;opacity:.72;letter-spacing:.06em;margin-top:4px}
+  .lang{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;flex:0 0 auto}
+  .lang button{background:transparent;color:#fff5e2;border:0;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer;opacity:.7}
+  .lang button.on{background:#fff5e2;color:#3a1e00;opacity:1;font-weight:600}
+  .lede{margin:14px 0 0;font-size:16px;max-width:640px;color:#ffe9c9}
+  main{padding:22px 20px 60px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  select,input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;
+       background:#fff;font:inherit;font-size:15px;color:var(--ink)}
+  input[type=range]{width:100%;accent-color:var(--sun);margin-top:6px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .card .k{font-size:12.5px;color:var(--muted);font-weight:600}
+  .card .v{font-size:31px;font-weight:700;letter-spacing:-1px;margin:2px 0 0;color:var(--deep);font-variant-numeric:tabular-nums}
+  .card .u{font-size:13px;color:var(--muted);font-weight:400;letter-spacing:0}
+  .card .s{font-size:12.5px;color:var(--muted);margin-top:6px}
+  h2{font-size:16px;margin:0 0 12px}
+  .bars{width:100%;height:auto;display:block}
+  .bar{fill:var(--sun2)}
+  .bar.now{fill:var(--sun)}
+  .axis{stroke:var(--line);stroke-width:1}
+  .tick{font-size:10px;fill:var(--muted)}
+  .bval{font-size:10px;fill:var(--deep);font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}h1{font-size:25px}}
+  .path{width:100%;height:auto}
+  .horizon{stroke:#c9b79a;stroke-width:2}
+  .sunarc{fill:none;stroke:var(--sun);stroke-width:2.5}
+  .winband{fill:rgba(224,138,0,.14)}
+  .sunline{stroke:#d8c8a8;stroke-width:1;stroke-dasharray:3 4}
+  .lbl{font-size:11px;fill:var(--muted)}
+  .lbl2{font-size:11.5px;fill:var(--deep);font-weight:600}
+  dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px}
+  @media(min-width:700px){dl{grid-template-columns:auto 1fr auto 1fr}}
+  dt{color:var(--muted)}
+  dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+  .limits{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;margin-top:14px}
+  .limits b{color:var(--ink)}
+  footer{font-size:12px;color:var(--muted);text-align:center;padding:0 20px 40px}
+  a{color:var(--deep)}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  .pill{display:inline-block;background:#fff2d6;color:#7a4200;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1 id="h1">شمس السطح<small>SUN-WINDOW · EGYPT</small></h1>
+      <div class="lang">
+        <button id="btn-ar" class="on" type="button">عربي</button>
+        <button id="btn-en" type="button">EN</button>
+      </div>
+    </div>
+    <p class="lede" id="lede"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel controls">
+    <div>
+      <label for="city" id="l-city"></label>
+      <select id="city"></select>
+    </div>
+    <div>
+      <label for="kwp" id="l-kwp"></label>
+      <input id="kwp" type="number" min="0.5" max="500" step="0.5" value="3">
+    </div>
+    <div>
+      <label for="tilt" id="l-tilt"></label>
+      <input id="tilt" type="range" min="0" max="60" step="1" value="25">
+      <div class="hint" style="display:flex;justify-content:space-between;gap:8px;margin-top:7px">
+        <span><b id="tiltval">25</b>°</span><a href="#" id="autoTilt" style="text-decoration:none;border-bottom:1px dotted #b08a52"></a></div>
+    </div>
+    <div>
+      <label for="tariff" id="l-tariff"></label>
+      <input id="tariff" type="number" min="0" step="0.05" value="2">
+    </div>
+    <div>
+      <label for="cost" id="l-cost"></label>
+      <input id="cost" type="number" min="0" step="0.5" value="15">
+    </div>
+  </section>
+
+  <section class="cards">
+    <div class="card">
+      <div class="k" id="k-annual"></div>
+      <p class="v"><span id="v-annual">—</span> <span class="u">kWh</span></p>
+      <div class="s" id="s-annual"></div>
+    </div>
+    <div class="card">
+      <div class="k" id="k-tilt"></div>
+      <p class="v"><span id="v-tilt">—</span><span class="u">°</span></p>
+      <div class="s" id="s-tilt"></div>
+    </div>
+    <div class="card">
+      <div class="k" id="k-noon"></div>
+      <p class="v"><span id="v-noon">—</span><span class="u">°</span></p>
+      <div class="s" id="s-noon"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 id="h-month"></h2>
+    <svg class="bars" id="chart" viewBox="0 0 700 230" role="img" aria-labelledby="h-month"></svg>
+  </section>
+
+  <section class="panel">
+    <h2 id="h-path"></h2>
+    <p class="note" id="n-path" style="margin:0 0 6px"></p>
+    <svg class="path" id="path" viewBox="0 0 700 265" role="img" aria-labelledby="h-path"></svg>
+  </section>
+
+  <section class="panel">
+    <h2 id="h-window"></h2>
+      <dl>
+        <dt id="d-az1"></dt><dd id="v-az1"></dd>
+        <dt id="d-az2"></dt><dd id="v-az2"></dd>
+        <dt id="d-noon"></dt><dd id="v-noon2"></dd>
+        <dt id="d-pitch"></dt><dd id="v-pitch"></dd>
+        <dt id="d-money"></dt><dd id="v-money"></dd>
+        <dt id="d-payback"></dt><dd id="v-payback"></dd>
+      </dl>
+      <p class="note" id="n-money"></p>
+  </section>
+
+  <section class="panel">
+    <p class="limits" id="limits"></p>
+  </section>
+</main>
+<footer><span id="foot"></span></footer>
+
+<script src="solar.js"></script>
+<script>
+(function(){
+  'use strict';
+  var SW = window.SunWindow;
+  var CITIES = null, CITY = null;
+  var QS = new URLSearchParams(location.search);
+  var LANG = QS.get('lang') === 'en' ? 'en' : 'ar';
+
+  var T = {
+    ar: {
+      title: 'شمس السطح', sub: 'SUN-WINDOW · EGYPT',
+      lede: 'كام كيلوواط·ساعة هتطلع من سطحك في مدينتك، وإيه الميل الأمثل، والظل اللي لازم السطح يشوفه في ديسمبر — من إشعاع شمسي مقاس بالأقمار الصناعية.',
+      city: 'المدينة', kwp: 'حجم المنظومة (كيلوواط)', tilt: 'الميل (درجة)',
+      tariff: 'سعر الكيلوواط·ساعة عندك (جنيه)', cost: 'سعر التركيب عندك (جنيه/واط)',
+      autoTilt: 'أفضل ميل لمدينتك', annual: 'الإنتاج السنوي', tiltK: 'أفضل ميل',
+      noonK: 'شمس ٢١ ديسمبر وقت الظهر', month: 'الشهر بشهر (كيلوواط·ساعة)',
+      path: 'مسار شمس ديسمبر في سماك', window: 'نافذة الشمس والأرقام',
+      pathNote: 'الشمس في أطول يوم ظل في السنة (٢١ ديسمبر)، من شروقها لغروبها. الأوقات بالتوقيت الشمسي المحلي — قريبة من توقيت مصر بحوالي ربع ساعة.',
+      az1: 'الشمس ٩ صباحًا (اتجاه من الشمال · ارتفاع)', az2: 'الشمس ٣ عصرًا (اتجاه من الشمال · ارتفاع)',
+      noon: 'أعلى ارتفاع للشمس في ديسمبر', pitch: 'المسافة بين صفّين (لوح ٢ متر)',
+      money: 'التوفير في السنة', payback: 'فترة الاسترداد',
+      moneyNote: 'الحساب بسعرين انت كتبتهم — مفيش سعر رسمي هنا. أسعار الكهرباء وتركيب الأنظمة في مصر بتتغير.',
+      sAnnual: function(v){return 'يعني ' + v + ' لكل كيلوواط مركّب في السنة';},
+      sTilt: function(d, loss){return loss < 0.5 ? 'الميل الحالي هو الأمثل' : 'الميل الحالي بيخسّرك ' + loss + '% عن الأمثل';},
+      sNoon: 'ده أطول ظل في السنة — السطح لازم يشوف الشمس فوق الزاوية دي.',
+      limits: '<b>الحدود، بصراحة:</b> الإشعاع من NASA POWER (معدّل ٢٠٠١–٢٠٢٠، خلية ~٥٠ كم) — يعني رقمك ممكن يختلف ٥–١٠٪ عن سنة حقيقية فوق سطحك. التوزيع بين المباشر والمنتشر بموديل Erbs، والتحويل للمستوى المائل بموديل HDKR. نسبة الأداء ٠٫٨٠ (غبار، حرارة، إنفرتر، أسلاك) — الغبار في مصر لوحده ممكن ياكل ٥–١٥٪ لو مفيش تنظيف. مش داخل الحساب: ظل المباني والأشجار، تظليل الصفوف على بعضها، ميل الأرض، ولا انقطاع الشبكة. ده تقدير هندسي، مش وعد إنتاج.',
+      foot: 'البيانات: NASA POWER · التحقق: PVGIS (SARAH2) · موديل مفتوح: solar.js و model.py'
+    },
+    en: {
+      title: 'sun-window', sub: 'شمس السطح · EGYPT',
+      lede: 'How many kWh your roof would make in your city, the tilt that maximises it, and the December shadow it has to clear — from satellite-measured sunlight.',
+      city: 'City', kwp: 'Array size (kWp)', tilt: 'Tilt (degrees)',
+      tariff: 'Your tariff (EGP/kWh)', cost: 'Your install cost (EGP/Wp)',
+      autoTilt: 'best tilt for your city', annual: 'Annual output', tiltK: 'Best tilt',
+      noonK: 'Sun on 21 December, noon', month: 'Month by month (kWh)',
+      path: 'The December sun across your sky', window: 'The window, in numbers',
+      pathNote: 'The sun on 21 December — the lowest, shortest day of the year — from sunrise to sunset. Times are local solar time, within about 15 minutes of Egyptian clock time.',
+      az1: 'Sun at 09:00 (azimuth from north · elevation)', az2: 'Sun at 15:00 (azimuth from north · elevation)',
+      noon: 'Highest December sun', pitch: 'Row pitch (2 m panel)',
+      money: 'Saving per year', payback: 'Payback',
+      moneyNote: 'Computed from the two prices you type — there is no official rate here. Egyptian tariffs and install prices change.',
+      sAnnual: function(v){return 'that is ' + v + ' per kWp per year';},
+      sTilt: function(d, loss){return loss < 0.5 ? 'your current tilt is the best one' : 'your current tilt loses ' + loss + '% against the best';},
+      sNoon: 'the lowest noon sun of the year — your roof has to see the sun above this angle.',
+      limits: '<b>Limits, plainly:</b> irradiation from NASA POWER (2001–2020 climatology, ~50 km cell) — a real year on your roof can differ by 5–10%. Diffuse split uses Erbs, transposition uses HDKR. Performance ratio 0.80 (dust, temperature, inverter, wiring) — Egyptian dust alone can cost 5–15% without cleaning. Not modelled: shading by buildings and trees, row-to-row shading, ground slope, outages. An engineering estimate, not a production guarantee.',
+      foot: 'Data: NASA POWER · Validation: PVGIS (SARAH2) · Open model: solar.js and model.py'
+    }
+  };
+
+  var MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var MONTHS_AR_SHORT = ['ينا','فبر','مار','أبر','ماي','يون','يول','أغس','سبت','أكت','نوف','ديس'];
+  var MONTHS_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  function fmt(n, d){
+    if (!isFinite(n)) return '—';
+    return Number(n).toLocaleString('en-US', {minimumFractionDigits: d||0, maximumFractionDigits: d||0});
+  }
+
+  function el(id){ return document.getElementById(id); }
+
+  function applyLang(){
+    var t = T[LANG];
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    document.body.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    el('h1').innerHTML = t.title + '<small>' + t.sub + '</small>';
+    el('lede').textContent = t.lede;
+    el('l-city').textContent = t.city; el('l-kwp').textContent = t.kwp;
+    el('l-tilt').textContent = t.tilt; el('l-tariff').textContent = t.tariff;
+    el('l-cost').textContent = t.cost; el('autoTilt').textContent = t.autoTilt;
+    el('k-annual').textContent = t.annual; el('k-tilt').textContent = t.tiltK;
+    el('k-noon').textContent = t.noonK; el('h-month').textContent = t.month;
+    el('h-path').textContent = t.path; el('h-window').textContent = t.window;
+    el('n-path').textContent = t.pathNote;
+    el('d-az1').textContent = t.az1; el('d-az2').textContent = t.az2;
+    el('d-noon').textContent = t.noon; el('d-pitch').textContent = t.pitch;
+    el('d-money').textContent = t.money; el('d-payback').textContent = t.payback;
+    el('n-money').textContent = t.moneyNote;
+    el('limits').innerHTML = t.limits; el('foot').textContent = t.foot;
+    el('btn-ar').className = LANG === 'ar' ? 'on' : '';
+    el('btn-en').className = LANG === 'en' ? 'on' : '';
+    var sel = el('city');
+    for (var i = 0; i < sel.options.length; i++) {
+      var c = CITIES.cities[i];
+      sel.options[i].textContent = c[LANG];
+    }
+    render();
+  }
+
+  function render(){
+    if (!CITY) return;
+    var kwp = parseFloat(el('kwp').value) || 0;
+    var tilt = parseFloat(el('tilt').value) || 0;
+    var tariff = parseFloat(el('tariff').value) || 0;
+    var cost = parseFloat(el('cost').value) || 0;
+    el('tiltval').textContent = tilt;
+
+    var best = SW.bestTilt(CITY);
+    var now = SW.yieldFor(CITY, tilt, kwp);
+    var opt = SW.yieldFor(CITY, best.tilt, kwp);
+    var loss = opt.kwh > 0 ? (opt.kwh - now.kwh) / opt.kwh * 100 : 0;
+    var t = T[LANG];
+
+    el('v-annual').textContent = fmt(now.kwh);
+    el('s-annual').textContent = t.sAnnual(fmt(now.specific) + ' kWh');
+    el('v-tilt').textContent = fmt(best.tilt);
+    el('s-tilt').textContent = t.sTilt(best.tilt, Math.max(0, loss).toFixed(1));
+
+    var noonEl = SW.winterNoonElevation(CITY.lat);
+    el('v-noon').textContent = fmt(noonEl, 1);
+    el('s-noon').textContent = t.sNoon;
+    el('v-noon2').textContent = fmt(noonEl, 1) + '°';
+
+    var p9 = SW.sunPosition(CITY.lat, -23.45, 9);
+    var p15 = SW.sunPosition(CITY.lat, -23.45, 15);
+    el('v-az1').textContent = fmt(p9.azimuth) + '° · ' + fmt(p9.elevation, 1) + '°';
+    el('v-az2').textContent = fmt(p15.azimuth) + '° · ' + fmt(p15.elevation, 1) + '°';
+    el('v-pitch').textContent = fmt(SW.rowPitch(CITY.lat, tilt, 2.0), 2) + ' m';
+
+    var saving = now.kwh * tariff;
+    el('v-money').textContent = fmt(saving) + ' ' + (LANG === 'ar' ? 'جنيه' : 'EGP');
+    var cap = kwp * 1000 * cost;
+    el('v-payback').textContent = saving > 0 ? fmt(cap / saving, 1) + ' ' + (LANG === 'ar' ? 'سنة' : 'yrs') : '—';
+
+    drawChart(now.monthly);
+    drawPath();
+  }
+
+  function drawChart(monthly){
+    var svg = el('chart'), W = 700, H = 230, padL = 8, padB = 26, padT = 18;
+    var max = Math.max.apply(null, monthly) || 1;
+    var bw = (W - padL * 2) / 12;
+    var narrow = window.innerWidth < 560;
+    var names = LANG === 'ar' ? (narrow ? MONTHS_AR_SHORT : MONTHS_AR) : MONTHS_EN;
+    var s = '<line class="axis" x1="0" y1="' + (H - padB) + '" x2="' + W + '" y2="' + (H - padB) + '"/>';
+    for (var i = 0; i < 12; i++) {
+      var h = (monthly[i] / max) * (H - padB - padT);
+      var x = padL + i * bw + bw * 0.16;
+      var w = bw * 0.68;
+      var y = H - padB - h;
+      s += '<rect class="bar" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(0, h).toFixed(1) + '" rx="3"><title>' + names[i] + ': ' + fmt(monthly[i]) + ' kWh</title></rect>';
+      if (!narrow) s += '<text class="bval" x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle">' + fmt(monthly[i]) + '</text>';
+      s += '<text class="tick" x="' + (x + w / 2).toFixed(1) + '" y="' + (H - padB + 16) + '" text-anchor="middle">' + names[i] + '</text>';
+    }
+    svg.innerHTML = s;
+  }
+
+  function drawPath(){
+    var svg = el('path'), W = 700, H = 265, groundY = 205;
+    var pts = SW.decemberPath(CITY.lat);
+    function X(az){ return 40 + ((az - 90) / 180) * (W - 80); }
+    function Y(el){ return groundY - (el / 60) * (groundY - 40); }
+    var d = '', i, p;
+    for (i = 0; i < pts.length; i++) {
+      p = pts[i];
+      d += (i ? 'L' : 'M') + X(p.azimuth).toFixed(1) + ' ' + Y(p.elevation).toFixed(1);
+    }
+    var a9 = SW.sunPosition(CITY.lat, -23.45, 9), a15 = SW.sunPosition(CITY.lat, -23.45, 15);
+    var noon = SW.sunPosition(CITY.lat, -23.45, 12);
+    var s = '';
+    s += '<rect class="winband" x="' + X(a9.azimuth).toFixed(1) + '" y="40" width="' + (X(a15.azimuth) - X(a9.azimuth)).toFixed(1) + '" height="' + (groundY - 40) + '"/>';
+    s += '<line class="horizon" x1="20" y1="' + groundY + '" x2="' + (W - 20) + '" y2="' + groundY + '"/>';
+    for (var e = 20; e <= 60; e += 20) {
+      s += '<line class="sunline" x1="30" y1="' + Y(e).toFixed(1) + '" x2="' + (W - 30) + '" y2="' + Y(e).toFixed(1) + '"/>';
+      s += '<text class="lbl" x="' + (W - 26) + '" y="' + (Y(e) - 4).toFixed(1) + '" text-anchor="end">' + e + '°</text>';
+    }
+    s += '<path class="sunarc" d="' + d + '"/>';
+    s += '<circle cx="' + X(noon.azimuth).toFixed(1) + '" cy="' + Y(noon.elevation).toFixed(1) + '" r="6" fill="#e08a00"/>';
+    s += '<text class="lbl2" x="' + X(noon.azimuth).toFixed(1) + '" y="' + (Y(noon.elevation) - 12).toFixed(1) + '" text-anchor="middle">' + fmt(noon.elevation, 1) + '°</text>';
+    s += '<text class="lbl" x="' + X(a9.azimuth).toFixed(1) + '" y="' + (groundY + 16) + '" text-anchor="middle">' + (LANG === 'ar' ? '٩ ص' : '09:00') + '</text>';
+    s += '<text class="lbl" x="' + X(a15.azimuth).toFixed(1) + '" y="' + (groundY + 16) + '" text-anchor="middle">' + (LANG === 'ar' ? '٣ م' : '15:00') + '</text>';
+    s += '<text class="lbl" x="' + X(180).toFixed(1) + '" y="' + (groundY + 16) + '" text-anchor="middle">' + (LANG === 'ar' ? 'الجنوب' : 'South') + '</text>';
+    s += '<text class="lbl" x="' + X(90) + '" y="' + (groundY + 16) + '" text-anchor="middle">' + (LANG === 'ar' ? 'شرق' : 'E') + '</text>';
+    s += '<text class="lbl" x="' + X(270) + '" y="' + (groundY + 16) + '" text-anchor="middle">' + (LANG === 'ar' ? 'غرب' : 'W') + '</text>';
+    svg.innerHTML = s;
+  }
+
+  function setCity(id){
+    CITY = CITIES.cities.filter(function (c) { return c.id === id; })[0] || CITIES.cities[0];
+    var best = SW.bestTilt(CITY);
+    el('tilt').value = best.tilt;
+    render();
+  }
+
+  fetch('cities.json').then(function (r) { return r.json(); }).then(function (data) {
+    CITIES = data;
+    var sel = el('city');
+    sel.innerHTML = data.cities.map(function (c) {
+      return '<option value="' + c.id + '">' + c[LANG] + '</option>';
+    }).join('');
+    var start = QS.get('city') || 'cairo';
+    sel.value = start;
+    applyLang();
+    setCity(start);
+    sel.addEventListener('change', function () { setCity(sel.value); });
+    ['kwp', 'tariff', 'cost'].forEach(function (id) { el(id).addEventListener('input', render); });
+    el('tilt').addEventListener('input', render);
+    el('autoTilt').addEventListener('click', function (e) {
+      e.preventDefault();
+      el('tilt').value = SW.bestTilt(CITY).tilt;
+      render();
+    });
+    el('btn-ar').addEventListener('click', function () { LANG = 'ar'; applyLang(); });
+    el('btn-en').addEventListener('click', function () { LANG = 'en'; applyLang(); });
+  }).catch(function () {
+    el('lede').textContent = 'Open this page over http (python3 -m http.server) — it reads cities.json next to it.';
+  });
+})();
+</script>
+</body>
+</html>
