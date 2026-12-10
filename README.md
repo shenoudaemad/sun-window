@@ -1,7 +1,7 @@
 # شمس السطح · sun-window
 
-**سطحك في مصر بياخد شمس قد إيه، وإيه أحسن ميل للألواح، والزاوية اللي الشمس لازم تعدّيها في ديسمبر عشان مفيش ظل.**
-*How much sun your Egyptian roof actually gets, the tilt that makes the most of it, and the December shadow angle your roof has to clear.*
+**قارن إنتاج الألواح الشمسية على مدار السنة في ١٦ مدينة مصرية، واعرف تأثير الميل وزاوية الشمس في ديسمبر قبل ما تختار مكان الألواح.**
+*Estimate monthly solar output in 16 Egyptian cities, compare panel tilts, and check the winter sun angle before planning a rooftop array.*
 
 [**افتح الأداة · Open the live tool**](https://shenoudaemad.github.io/sun-window/) — ١٦ مدينة مصرية، عربي/إنجليزي، من غير تسجيل ولا API key.
 
@@ -17,9 +17,9 @@
 
 1. **الإنتاج**: كيلوواط·ساعة في السنة للمنظومة اللي تكتب حجمها، شهر بشهر.
 2. **الميل الأمثل**: الرقم اللي بيطلّع أقصى إنتاج في مدينتك، وقد إيه بتخسر لو ميلت غير كده.
-3. **نافذة الشمس**: أعلى ارتفاع للشمس في ٢١ ديسمبر (أطول ظل في السنة)، واتجاه الشمس ٩ص و٣م، والمسافة اللي لازم تكون بين صفّين عشان الصف الأمامي ميظلّش اللي وراه.
+3. **نافذة الشمس**: أعلى ارتفاع للشمس في ٢١ ديسمبر (أطول ظل في السنة)، واتجاه الشمس ٩ص و٣م، والمسافة التقريبية بين الصفوف بدون تظليل عند الظهر الشمسي فقط، لصفوف مواجهة للجنوب على سطح مستوٍ.
 
-## الأرقام لكل محافظة
+## الأرقام لـ١٦ مدينة
 
 `python3 model.py` — من غير أي مكتبة بره البايثون القياسي:
 
@@ -59,7 +59,7 @@ python3 model.py --lat=31.2 --tilt=25
 
 ## الطريقة
 
-1. الإشعاع الأفقي الشهري من **NASA POWER** (معدّل ٢٠٠١–٢٠٢٠، خلية ~٥٠ كم).
+1. الإشعاع الأفقي الشهري من **NASA POWER** (معدّل ٢٠٠١–٢٠٢٥، خلية بيانات إقليمية).
 2. يوم تمثيلي لكل شهر → معامل الصفاء `Kt = H/H0` (H0 من Duffie & Beckman).
 3. تقسيم المباشر/المنتشر بعلاقة **Erbs**.
 4. توزيع الإشعاع على ساعات اليوم بنسبة `cos(zenith)`.
@@ -79,15 +79,15 @@ python3 model.py --lat=31.2 --tilt=25
 
 يعني التحويل الهندسي للمستوى المائل مطابق لـ PVGIS في حدود **١٫٢٪**. وكمان `solar.js` (اللي بيشتغل في المتصفح) و`model.py` (اللي بيشتغل في الطرفية) بيدّوا نفس الرقم لـ ١٦ مدينة بفرق أقل من **٠٫٠٣٪**.
 
-بيانات الإشعاع نفسها مختلفة بين المصدرين: NASA POWER بتدي القاهرة ٢٠٨٦ kWh/m²/سنة، وPVGIS-SARAH2 بتدي ٢١٨٧ — فرق **٥٪** بين مصدرين مقبولين. ده حجم الخطأ اللي لازم تتوقعه من مصدر بيانات لوحده.
+بيانات الإشعاع نفسها مختلفة بين المصدرين: NASA POWER بتدي القاهرة ٢٠٨٦ kWh/m²/سنة، وPVGIS-SARAH2 بتدي ٢١٨٧ — فرق **٥٪** بين مصدرين مقبولين. ده فرق في القاهرة بين المصدرين، مش هامش خطأ عام.
 
 ## الحدود — بصراحة
 
-- الإشعاع معدّل مناخي لخلية ~٥٠ كم، مش قياس على سطحك. سنة حقيقية تختلف ٥–١٠٪.
-- نسبة الأداء ٠٫٨٠ بتفترض غبار وحرارة وإنفرتر وأسلاك. الغبار في مصر لوحده ممكن ياكل ٥–١٥٪ لو مفيش تنظيف دوري.
+- الإشعاع معدّل مناخي لخلية بيانات إقليمية، مش قياس على سطحك. والسنة الفعلية ممكن تختلف.
+- نسبة الأداء ٠٫٨٠ بتفترض غبار وحرارة وإنفرتر وأسلاك. الخسائر الفعلية ممكن تختلف.
 - **مش داخل الحساب**: ظل المباني والأشجار، تظليل الصفوف لبعضها (بس المسافة المطلوبة بين الصفوف محسوبة)، ميل الأرض، انقطاع الشبكة، ولا كفاءة الإنتاج الفعلية للإنفرتر.
-- الحساب المالي بسعرين **انت** بتكتبهم (سعر الكيلوواط·ساعة وسعر التركيب). مفيش سعر رسمي جوه الأداة، لأن أسعار الكهرباء وتركيب الأنظمة في مصر بتتغير.
-- الأوقات في رسم مسار الشمس بالتوقيت الشمسي المحلي، قريبة من توقيت مصر بحوالي ربع ساعة.
+- الحساب المالي مثال تقريبي بأسعار قابلة للتعديل. بيفترض إن كل كيلوواط·ساعة له نفس القيمة، من غير حساب لفرق الاستهلاك والتصدير أو الصيانة.
+- الرسم من ٨ صباحًا إلى ٤ عصرًا بالتوقيت الشمسي المحلي، مش توقيت الساعة.
 
 ## البيانات والترخيص
 
@@ -99,7 +99,7 @@ python3 model.py --lat=31.2 --tilt=25
 
 # sun-window (English)
 
-**What your Egyptian roof's sunlight is actually worth, the tilt that makes the most of it, and the December sun angle your roof has to clear.**
+**Estimate monthly solar output in 16 Egyptian cities, compare panel tilts, and check the winter sun angle before planning a rooftop array.**
 
 [Open the live tool](https://shenoudaemad.github.io/sun-window/) — 16 Egyptian cities, Arabic and English, no signup, no API key, no build step.
 
@@ -111,9 +111,9 @@ Rooftop solar in Egypt gets sized on rules of thumb ("a kilowatt makes five unit
 
 1. **Output**: kWh per year for the array size you type, month by month.
 2. **Best tilt**: the angle that maximises output at your latitude, and what you lose by choosing another.
-3. **The sun window**: the highest the sun gets on 21 December (the longest shadow of the year), the sun's direction at 09:00 and 15:00, and the row pitch that keeps the front row from shading the one behind it.
+3. **The sun window**: the highest the sun gets on 21 December (the longest shadow of the year), the sun's direction at 09:00 and 15:00, and an approximate shade-free row pitch at solar noon only, for south-facing rows on level ground.
 
-## Every governorate
+## Results for 16 cities
 
 `python3 model.py` — standard library only. See the table above: Aswan produces **21% more** than Alexandria, yet the best tilt is **24° in both** — 7 degrees of latitude apart, same tilt. "Tilt equals latitude" is not a useful rule in Egypt.
 
@@ -137,10 +137,10 @@ NASA POWER monthly horizontal irradiation → clearness index → Erbs diffuse s
 
 Compared against **PVGIS v5.2** (SARAH2) on the *same* input irradiation, so the comparison tests the model, not the data source: Cairo −0.4%, Alexandria −1.2%, Aswan +0.1%, Marsa Matruh −0.3%. The browser model (`solar.js`) and the Python model (`model.py`) agree to better than **0.03%** across all 16 cities.
 
-The two irradiation datasets themselves differ by about **5%** (NASA POWER 2086 vs PVGIS-SARAH2 2187 kWh/m²/yr for Cairo) — that is the uncertainty of the input, not of the model.
+The two irradiation datasets themselves differ by about **5%** (NASA POWER 2086 vs PVGIS-SARAH2 2187 kWh/m²/yr for Cairo) — that is an example of source sensitivity, not a general error bound.
 
 ## Honest limits
 
-Climatological irradiation on a ~50 km cell, not a measurement on your roof: expect 5–10% between this and a real year. Performance ratio 0.80 assumes dust, temperature, inverter and wiring losses; Egyptian dust alone can cost 5–15% without cleaning. Not modelled: shading from buildings and trees, row-to-row shading (though the required pitch is computed), ground slope, grid outages. The money figures use the two prices **you** type; there is no official tariff baked in, because Egyptian tariffs and install prices change.
+Climatological irradiation on a regional grid cell, not a measurement on your roof: actual years and roofs can differ. Performance ratio 0.80 assumes dust, temperature, inverter and wiring losses; actual losses vary. Not modelled: shading from buildings and trees, row-to-row shading (though the required pitch is computed), ground slope, grid outages. The financial example uses editable sample prices and assumes all generation earns the same value per kWh. It does not model self-consumption, export rates, maintenance or degradation. The path shows 08:00 to 16:00 in local solar time, not clock time.
 
 MIT licensed.
