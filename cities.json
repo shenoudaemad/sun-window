@@ -1,5 +1,5 @@
 {
- "source": "NASA POWER climatology API v2 (parameters ALLSKY_SFC_SW_DWN, T2M; community RE; 2001-2020 climatology)",
+ "source": "NASA POWER climatology API v2 (parameters ALLSKY_SFC_SW_DWN, T2M; community RE; 2001-2025 climatology)",
  "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point",
  "retrieved": "2026-12-10",
  "units": {
