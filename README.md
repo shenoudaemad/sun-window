@@ -5,9 +5,23 @@
 
 [**افتح الأداة · Open the live tool**](https://shenoudaemad.github.io/sun-window/) — ١٦ مدينة مصرية، عربي/إنجليزي، من غير تسجيل ولا API key.
 
-![الأداة شغالة على القاهرة](screenshot.png)
-
 ---
+
+## الصور · Screenshots
+
+صور من تشغيل الصفحة نفسها، والرسم البياني محسوب بـ`model.py` من بيانات المدن في المشروع.
+
+**١. الصفحة (عربي) على القاهرة: ١٬٨٠٥ كيلوواط·ساعة لكل كيلوواط مركّب في السنة، وأفضل ميل ٢٦°، وشمس ٢١ ديسمبر ٣٦٫٥°.**
+
+![sun-window running, Cairo, Arabic UI](assets/sun-window-live-ar.png)
+
+**٢. نفس الصفحة لتحت: نافذة الشمس والأرقام الشهرية للمنظومة.**
+
+![sun-window winter sun window and monthly numbers, Arabic UI](assets/sun-window-results-ar.png)
+
+**٣. الرسم البياني: إنتاج ١ كيلوواط في الشهر لأفضل ميل في تلات مدن.**
+
+![sun-window chart: monthly output of 1 kWp at best tilt in three cities](assets/sun-window-chart.png)
 
 ## المشكلة في سطر واحد
 
